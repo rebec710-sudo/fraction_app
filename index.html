@@ -61,71 +61,133 @@
             transform: translateY(3px);
             box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
         }
+        /* 趣味互動動畫 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.6s ease-in-out infinite;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-8deg); }
+            75% { transform: rotate(8deg); }
+        }
+        .animate-wiggle {
+            animation: wiggle 0.5s ease-in-out 2;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        }
+        .combo-glow {
+            animation: pulseGlow 1.5s infinite;
+        }
     </style>
 </head>
 <body class="p-3 sm:p-6 flex flex-col items-center justify-center text-slate-800">
 
+    <!-- 慶祝彩帶灑花畫布 -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
     <!-- 主容器 -->
     <div id="app" class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border-4 border-sky-200 overflow-hidden">
         
+        <!-- 學校與課程資訊版頭 -->
+        <div class="bg-sky-900 text-sky-50 px-4 sm:px-6 py-2.5 flex flex-wrap justify-between items-center gap-2 text-xs sm:text-sm border-b border-sky-700/60">
+            <div class="flex items-center gap-2 font-bold tracking-wide">
+                <span class="text-base sm:text-lg">🏫</span>
+                <span class="text-amber-300 font-black">佛教林炳炎紀念學校</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span class="bg-sky-800 border border-sky-600/80 px-2.5 py-0.5 rounded-full font-bold">🎓 級別：五年級</span>
+                <span class="bg-sky-800 border border-sky-600/80 px-2.5 py-0.5 rounded-full font-bold">📖 課次：分數運算單元</span>
+                <span class="bg-amber-400 text-sky-950 px-2.5 py-0.5 rounded-full font-black">📝 課題：分數應用題</span>
+            </div>
+        </div>
+
         <!-- 頂部標題欄 -->
-        <header class="bg-gradient-to-r from-sky-500 to-blue-600 text-white p-4 sm:p-6 flex flex-wrap justify-between items-center gap-2">
+        <header class="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 text-white p-4 sm:p-6 flex flex-wrap justify-between items-center gap-3">
             <div class="flex items-center gap-3">
-                <span class="text-3xl sm:text-4xl">🧮</span>
+                <span class="text-3xl sm:text-4xl animate-float inline-block">🦉</span>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-wide">分數應用題大挑戰</h1>
-                    <p class="text-xs sm:text-sm text-sky-100">列算式、動手算、成為分數小達人！</p>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-wide drop-shadow-sm">分數應用題大挑戰</h1>
+                    <p class="text-xs sm:text-sm text-sky-100">列算式、動手算、儲星星成為分數小博士！</p>
                 </div>
             </div>
-            <button id="homeBtn" onclick="goHome()" class="hidden bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-xl font-bold text-sm transition flex items-center gap-1">
-                <span>🏠</span> 返回選關
-            </button>
+            <div class="flex items-center gap-2">
+                <!-- 累計星星顯示 -->
+                <div class="bg-amber-400/95 text-amber-950 px-3 py-1.5 rounded-xl font-black text-sm shadow flex items-center gap-1">
+                    <span>⭐</span> <span id="totalStarsDisplay">0</span>
+                </div>
+                <!-- 音效開關 -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl font-bold text-sm transition flex items-center gap-1" title="開關遊戲音效">
+                    <span id="soundIcon">🔊</span>
+                </button>
+                <button id="homeBtn" onclick="goHome()" class="hidden bg-white/20 hover:bg-white/30 text-white px-3.5 py-1.5 rounded-xl font-bold text-sm transition flex items-center gap-1">
+                    <span>🏠</span> 返回選關
+                </button>
+            </div>
         </header>
 
         <!-- 畫面 1：關卡選擇首頁 -->
         <main id="menuScreen" class="p-6 sm:p-10">
-            <div class="text-center mb-8">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-700 mb-2">請選擇挑戰關卡</h2>
-                <p class="text-slate-500">每關共有 5 題，答錯 3 題或以上需要重新挑戰喔！</p>
+            <!-- 趣味導言小精靈 -->
+            <div class="bg-gradient-to-r from-amber-50 to-sky-50 border-2 border-amber-200 rounded-2xl p-4 mb-7 flex items-center gap-4 shadow-sm">
+                <div class="text-4xl sm:text-5xl animate-float shrink-0">🦉</div>
+                <div>
+                    <div class="font-black text-amber-900 text-base sm:text-lg">歡迎來到分數冒險王國！</div>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-0.5">每關共有 5 題，答對可獲 ⭐ 星星和 🔥 連勝加分；答錯 3 題或以上需要重新挑戰喔！準備好就揀一關出發啦！</p>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- 第一關 -->
-                <div onclick="startLevel(1)" class="cursor-pointer group bg-emerald-50 hover:bg-emerald-100 border-3 border-emerald-300 rounded-2xl p-6 transition transform hover:-translate-y-1 shadow-md flex flex-col justify-between">
+                <div onclick="startLevel(1)" class="cursor-pointer group bg-emerald-50 hover:bg-emerald-100 border-3 border-emerald-300 rounded-2xl p-6 transition transform hover:-translate-y-1.5 shadow-md flex flex-col justify-between relative overflow-hidden">
                     <div>
-                        <div class="w-14 h-14 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-2xl font-black mb-4 shadow-sm group-hover:scale-110 transition">1</div>
-                        <h3 class="text-xl font-bold text-emerald-900 mb-2">第一關：加減大本營</h3>
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-14 h-14 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition">🌲</div>
+                            <span id="badge-level-1" class="text-xs font-black px-2.5 py-1 rounded-full bg-white/80 text-emerald-700 border border-emerald-200">未通關</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-emerald-900 mb-2">第一關：加減森林營</h3>
                         <p class="text-sm text-emerald-700 leading-relaxed">練習分數加法、減法及加減混合應用題。計算時要注意通分和約簡至最簡分數！</p>
                     </div>
                     <div class="mt-6 pt-4 border-t border-emerald-200 flex justify-between items-center text-emerald-800 font-bold text-sm">
                         <span>共 5 題</span>
-                        <span class="bg-emerald-500 text-white px-3 py-1 rounded-lg">開始挑戰 →</span>
+                        <span class="bg-emerald-500 text-white px-3 py-1 rounded-lg group-hover:bg-emerald-600 transition">出發冒險 →</span>
                     </div>
                 </div>
 
                 <!-- 第二關 -->
-                <div onclick="startLevel(2)" class="cursor-pointer group bg-amber-50 hover:bg-amber-100 border-3 border-amber-300 rounded-2xl p-6 transition transform hover:-translate-y-1 shadow-md flex flex-col justify-between">
+                <div onclick="startLevel(2)" class="cursor-pointer group bg-amber-50 hover:bg-amber-100 border-3 border-amber-300 rounded-2xl p-6 transition transform hover:-translate-y-1.5 shadow-md flex flex-col justify-between relative overflow-hidden">
                     <div>
-                        <div class="w-14 h-14 bg-amber-500 text-white rounded-2xl flex items-center justify-center text-2xl font-black mb-4 shadow-sm group-hover:scale-110 transition">2</div>
-                        <h3 class="text-xl font-bold text-amber-900 mb-2">第二關：乘法特訓班</h3>
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-14 h-14 bg-amber-500 text-white rounded-2xl flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition">🚂</div>
+                            <span id="badge-level-2" class="text-xs font-black px-2.5 py-1 rounded-full bg-white/80 text-amber-700 border border-amber-200">未通關</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-amber-900 mb-2">第二關：乘法特快車</h3>
                         <p class="text-sm text-amber-700 leading-relaxed">練習分數與整數相乘、分數與分數相乘的應用題。記得先約簡再計算會更方便！</p>
                     </div>
                     <div class="mt-6 pt-4 border-t border-amber-200 flex justify-between items-center text-amber-800 font-bold text-sm">
                         <span>共 5 題</span>
-                        <span class="bg-amber-500 text-white px-3 py-1 rounded-lg">開始挑戰 →</span>
+                        <span class="bg-amber-500 text-white px-3 py-1 rounded-lg group-hover:bg-amber-600 transition">出發冒險 →</span>
                     </div>
                 </div>
 
                 <!-- 第三關 -->
-                <div onclick="startLevel(3)" class="cursor-pointer group bg-purple-50 hover:bg-purple-100 border-3 border-purple-300 rounded-2xl p-6 transition transform hover:-translate-y-1 shadow-md flex flex-col justify-between">
+                <div onclick="startLevel(3)" class="cursor-pointer group bg-purple-50 hover:bg-purple-100 border-3 border-purple-300 rounded-2xl p-6 transition transform hover:-translate-y-1.5 shadow-md flex flex-col justify-between relative overflow-hidden">
                     <div>
-                        <div class="w-14 h-14 bg-purple-600 text-white rounded-2xl flex items-center justify-center text-2xl font-black mb-4 shadow-sm group-hover:scale-110 transition">3</div>
-                        <h3 class="text-xl font-bold text-purple-900 mb-2">第三關：終極綜合王</h3>
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-14 h-14 bg-purple-600 text-white rounded-2xl flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition">🏰</div>
+                            <span id="badge-level-3" class="text-xs font-black px-2.5 py-1 rounded-full bg-white/80 text-purple-700 border border-purple-200">未通關</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-purple-900 mb-2">第三關：終極魔法城</h3>
                         <p class="text-sm text-purple-700 leading-relaxed">結合「分數加減」與「分數乘法」的綜合大考驗，考驗你的細心度！</p>
                     </div>
                     <div class="mt-6 pt-4 border-t border-purple-200 flex justify-between items-center text-purple-800 font-bold text-sm">
                         <span>共 5 題</span>
-                        <span class="bg-purple-600 text-white px-3 py-1 rounded-lg">開始挑戰 →</span>
+                        <span class="bg-purple-600 text-white px-3 py-1 rounded-lg group-hover:bg-purple-700 transition">出發冒險 →</span>
                     </div>
                 </div>
             </div>
@@ -134,15 +196,29 @@
         <!-- 畫面 2：作答區 -->
         <section id="gameScreen" class="hidden p-4 sm:p-8">
             <!-- 進度與狀態列 -->
-            <div class="flex flex-wrap justify-between items-center mb-6 gap-2 bg-slate-100 p-3 rounded-2xl">
-                <div class="flex items-center gap-2">
-                    <span id="levelBadge" class="bg-sky-600 text-white px-3 py-1 rounded-xl font-bold text-sm">第一關</span>
-                    <span class="font-bold text-slate-700">第 <span id="qIndexDisplay" class="text-sky-600 text-xl">1</span> / 5 題</span>
+            <div class="flex flex-wrap justify-between items-center mb-4 gap-3 bg-slate-100 p-3.5 rounded-2xl border border-slate-200">
+                <div class="flex items-center gap-2.5">
+                    <span id="levelBadge" class="bg-sky-600 text-white px-3 py-1 rounded-xl font-bold text-sm shadow-sm">第一關</span>
+                    <span class="font-bold text-slate-700 text-sm sm:text-base">第 <span id="qIndexDisplay" class="text-sky-600 text-xl font-black">1</span> / 5 題</span>
+                    <!-- 連勝火焰徽章 -->
+                    <span id="streakBadge" class="hidden bg-gradient-to-r from-orange-500 to-amber-500 text-white px-2.5 py-0.5 rounded-full text-xs font-black shadow combo-glow">
+                        🔥 <span id="streakCount">0</span> 連勝！
+                    </span>
                 </div>
-                <div class="flex items-center gap-4 text-sm font-bold">
-                    <span class="text-emerald-600">✅ 答對：<span id="correctCountDisplay">0</span></span>
-                    <span class="text-rose-600">❌ 答錯：<span id="wrongCountDisplay">0</span></span>
+                <!-- 5 步冒險進度點 -->
+                <div id="progressDots" class="flex items-center gap-1.5">
+                    <!-- 動態生成 5 個進度泡泡 -->
                 </div>
+                <div class="flex items-center gap-3 text-sm font-bold">
+                    <span class="text-emerald-600">✅ <span id="correctCountDisplay">0</span></span>
+                    <span class="text-rose-600">❌ <span id="wrongCountDisplay">0</span></span>
+                </div>
+            </div>
+
+            <!-- 小精靈即時打氣欄 -->
+            <div class="flex items-center gap-3 mb-4 bg-amber-50/90 border border-amber-200 rounded-2xl px-4 py-2.5">
+                <div id="mascotAvatar" class="text-3xl shrink-0 transition-transform">🦉</div>
+                <p id="mascotSpeech" class="text-sm font-bold text-amber-900">細心讀清楚題目與單位，在左邊草稿板畫圖或通分會更易算喔！</p>
             </div>
 
             <!-- 題目卡片 -->
@@ -650,6 +726,12 @@
         let correctCount = 0;
         let wrongCount = 0;
         let isAnswered = false;
+        let streakCount = 0;
+        let totalStars = 0;
+        let soundEnabled = true;
+        let questionResults = [null, null, null, null, null];
+        const levelBestCorrect = { 1: 0, 2: 0, 3: 0 };
+        const levelCleared = { 1: false, 2: false, 3: false };
         // 紀錄各關已做過的題目索引，避免過關後重玩時重複出題
         const usedQuestionIndices = {
             1: new Set(),
@@ -657,8 +739,178 @@
             3: new Set()
         };
 
+        // ================= 趣味遊戲音效 (Web Audio API，免外部音檔) =================
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            if (type === 'click') {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.07);
+            } else if (type === 'correct') {
+                // 清脆上升和弦
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+                    gain.gain.setValueAtTime(0.14, now + idx * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.07);
+                    osc.stop(now + idx * 0.07 + 0.26);
+                });
+            } else if (type === 'wrong') {
+                // 溫和提醒低音
+                [300, 240].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+                    gain.gain.setValueAtTime(0.08, now + idx * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.2);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.14);
+                    osc.stop(now + idx * 0.14 + 0.22);
+                });
+            } else if (type === 'win') {
+                // 過關勝利號角
+                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + times[i]);
+                    gain.gain.setValueAtTime(0.16, now + times[i]);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + times[i]);
+                    osc.stop(now + times[i] + 0.36);
+                });
+            }
+        }
+
+        // ================= 慶祝彩帶灑花特效 =================
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function launchConfetti(count = 45) {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#f43f5e'];
+            for (let i = 0; i < count; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -10 - Math.random() * 80,
+                    w: 7 + Math.random() * 6,
+                    h: 5 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: 2.5 + Math.random() * 4,
+                    rot: Math.random() * 360,
+                    vrot: (Math.random() - 0.5) * 10,
+                    life: 1
+                });
+            }
+            if (!confettiAnimId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vrot;
+                p.vy += 0.05;
+                if (p.y > confettiCanvas.height) p.life = 0;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rot * Math.PI) / 180);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                confettiCtx.restore();
+            });
+            confettiParticles = confettiParticles.filter(p => p.life > 0);
+            if (confettiParticles.length > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimId = null;
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        // 更新小精靈表情與鼓勵說話
+        function setMascotMood(mood, customMsg) {
+            const avatar = document.getElementById('mascotAvatar');
+            const speech = document.getElementById('mascotSpeech');
+            avatar.classList.remove('animate-wiggle', 'animate-bounce');
+            void avatar.offsetWidth; // 重新觸發動畫
+
+            if (mood === 'happy') {
+                avatar.textContent = '🤩';
+                avatar.classList.add('animate-bounce');
+            } else if (mood === 'encourage') {
+                avatar.textContent = '💪';
+                avatar.classList.add('animate-wiggle');
+            } else {
+                avatar.textContent = '🦉';
+            }
+            speech.textContent = customMsg;
+        }
+
+        // 更新首頁關卡獎章
+        function updateMenuBadges() {
+            [1, 2, 3].forEach(lvl => {
+                const badge = document.getElementById(`badge-level-${lvl}`);
+                if (!badge) return;
+                if (levelCleared[lvl]) {
+                    const stars = '⭐'.repeat(Math.min(levelBestCorrect[lvl], 5));
+                    badge.textContent = `🏅 已過關 ${stars}`;
+                    badge.classList.add('bg-amber-100', 'text-amber-800', 'border-amber-300');
+                }
+            });
+        }
+
         // ================= 畫面切換與關卡控制 =================
         function goHome() {
+            playSound('click');
+            updateMenuBadges();
             document.getElementById('menuScreen').classList.remove('hidden');
             document.getElementById('gameScreen').classList.add('hidden');
             document.getElementById('resultScreen').classList.add('hidden');
@@ -667,6 +919,7 @@
 
         // 啟動關卡：isRetrySameSet 為 true 時（太低分重做），重複使用上一輪的 5 題；否則抽取未做過的新題目
         function startLevel(level, isRetrySameSet = false) {
+            playSound('click');
             currentLevel = level;
             const bank = questionBank[level];
 
@@ -705,20 +958,41 @@
             currentIndex = 0;
             correctCount = 0;
             wrongCount = 0;
+            streakCount = 0;
+            questionResults = [null, null, null, null, null];
 
             // 更新關卡標籤
-            const levelNames = { 1: "第一關：加減大本營", 2: "第二關：乘法特訓班", 3: "第三關：終極綜合王" };
+            const levelNames = { 1: "🌲 第一關：加減森林營", 2: "🚂 第二關：乘法特快車", 3: "🏰 第三關：終極魔法城" };
             document.getElementById('levelBadge').textContent = levelNames[level];
+        // 更新計分板與冒險進度條顯示
+        function updateScoreBoard() {
+            document.getElementById('qIndexDisplay').textContent = currentIndex + 1;
+            document.getElementById('correctCountDisplay').textContent = correctCount;
+            document.getElementById('wrongCountDisplay').textContent = wrongCount;
+            document.getElementById('totalStarsDisplay').textContent = totalStars;
 
-            document.getElementById('menuScreen').classList.add('hidden');
-            document.getElementById('resultScreen').classList.add('hidden');
-            document.getElementById('gameScreen').classList.remove('hidden');
-            document.getElementById('homeBtn').classList.remove('hidden');
+            // 更新連勝徽章
+            const streakBadge = document.getElementById('streakBadge');
+            if (streakCount >= 2) {
+                streakBadge.classList.remove('hidden');
+                document.getElementById('streakCount').textContent = streakCount;
+            } else {
+                streakBadge.classList.add('hidden');
+            }
 
-            updateScoreBoard();
-            loadQuestion();
-            // 初始化畫布大小
-            setTimeout(resizeCanvas, 50);
+            // 渲染 5 步冒險進度點
+            const dotsContainer = document.getElementById('progressDots');
+            dotsContainer.innerHTML = questionResults.map((res, idx) => {
+                if (res === 'correct') {
+                    return `<div class="w-7 h-7 rounded-full bg-emerald-500 text-white font-black text-xs flex items-center justify-center shadow-sm" title="第 ${idx + 1} 題答對">⭐</div>`;
+                } else if (res === 'wrong') {
+                    return `<div class="w-7 h-7 rounded-full bg-rose-400 text-white font-black text-xs flex items-center justify-center shadow-sm" title="第 ${idx + 1} 題答錯">✕</div>`;
+                } else if (idx === currentIndex) {
+                    return `<div class="w-7 h-7 rounded-full bg-sky-500 text-white font-black text-xs flex items-center justify-center ring-4 ring-sky-200 animate-pulse">${idx + 1}</div>`;
+                } else {
+                    return `<div class="w-7 h-7 rounded-full bg-white border-2 border-slate-300 text-slate-400 font-bold text-xs flex items-center justify-center">${idx + 1}</div>`;
+                }
+            }).join('');
         }
 
         function shuffleArray(arr) {
@@ -762,6 +1036,15 @@
             submitBtn.disabled = false;
             submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             document.getElementById('feedbackBox').classList.add('hidden');
+
+            const tips = [
+                "細心讀清楚題目與單位，在左邊草稿板畫圖或通分會更易算喔！",
+                "列式時記得檢查要用「＋」、「－」還是「×」喔！",
+                "計完答案記得檢查一下有沒有約簡至最簡分數！",
+                "加油！用左邊的手寫草稿板一步步寫出步驟，準確度大增！",
+                "最後一關的關鍵是細心，你一定做得到！"
+            ];
+            setMascotMood('normal', tips[currentIndex % tips.length]);
 
             updateScoreBoard();
             clearCanvas();
@@ -857,18 +1140,34 @@
             const formattedCorrectAns = formatCorrectAnswerDisplay(q.ansNum, q.ansDen, q.unit);
 
             if (isEquationCorrect && isAnswerCorrect) {
-                // 答對！給予讚賞
+                // 答對！給予讚賞、音效、星星與彩帶
                 correctCount++;
+                streakCount++;
+                const earnedStars = streakCount >= 2 ? 2 : 1;
+                totalStars += earnedStars;
+                questionResults[currentIndex] = 'correct';
+
+                playSound('correct');
+                launchConfetti(streakCount >= 2 ? 60 : 30);
+
                 const praise = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
+                const comboText = streakCount >= 2 ? `（🔥 ${streakCount} 連勝！額外獲得 ⭐ +${earnedStars} 顆星星）` : `（獲得 ⭐ +1 顆星星）`;
+                setMascotMood('happy', `太厲害了！${comboText}`);
+
                 feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
-                feedbackTitle.innerHTML = `🎉 答對了！真棒！`;
+                feedbackTitle.innerHTML = `🎉 答對了！真棒！ ${streakCount >= 2 ? `<span class="text-sm bg-orange-500 text-white px-2 py-0.5 rounded-full ml-1">🔥 ${streakCount} 連勝</span>` : ''}`;
                 feedbackDetail.innerHTML = `
                     <p class="font-bold text-emerald-700">${praise}</p>
                     <p>參考算式：<span class="font-mono font-bold">${q.sampleEq}</span>，正確答案：${formattedCorrectAns}</p>
                 `;
             } else {
-                // 答錯，指出哪裡錯了
+                // 答錯，指出哪裡錯了並重置連勝
                 wrongCount++;
+                streakCount = 0;
+                questionResults[currentIndex] = 'wrong';
+                playSound('wrong');
+                setMascotMood('encourage', "沒關係！看看下面的解題步驟，下一題一定能答對！加油！");
+
                 feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
                 feedbackTitle.innerHTML = `💡 再接再厲！這題有點小錯誤喔`;
                 
@@ -927,6 +1226,7 @@
 
             // 規則：如果學生 5 題錯 3 題以上（wrongCount >= 3），需重做（重複同一組題目以鞏固弱點）
             if (wrongCount >= 3) {
+                playSound('wrong');
                 resultIcon.textContent = "💪";
                 resultTitle.textContent = "差一點點！本關需要重新挑戰喔";
                 resultTitle.className = "text-2xl sm:text-3xl font-black mb-2 text-rose-600";
@@ -940,6 +1240,14 @@
                     </button>
                 `;
             } else {
+                // 紀錄通關狀態與最佳星數
+                levelCleared[currentLevel] = true;
+                if (correctCount > levelBestCorrect[currentLevel]) {
+                    levelBestCorrect[currentLevel] = correctCount;
+                }
+                playSound('win');
+                launchConfetti(100);
+
                 resultIcon.textContent = correctCount === 5 ? "👑" : "🎉";
                 resultTitle.textContent = correctCount === 5 ? "太神啦！滿分全對過關！" : "恭喜挑戰成功！順利過關！";
                 resultTitle.className = "text-2xl sm:text-3xl font-black mb-2 text-emerald-600";
